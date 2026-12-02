@@ -41,6 +41,15 @@ Ask your agent in Herdr:
 or do it by hand:
 
 1. Copy `layouts/afterhours.json` to `~/.config/herdr-app/layouts/`, both files in `themes/` to `~/.config/herdr-app/themes/`, and every folder in `mods/` to `~/.config/herdr-app/mods/`.
+   On Windows, run this from the project folder in PowerShell to copy them:
+
+   ```powershell
+   $herdrHome = Join-Path $HOME ".config\herdr-app"
+   New-Item -ItemType Directory -Force -Path "$herdrHome\layouts", "$herdrHome\themes", "$herdrHome\mods" | Out-Null
+   Copy-Item .\layouts\afterhours.json "$herdrHome\layouts\" -Force
+   Copy-Item .\themes\*.json "$herdrHome\themes\" -Force
+   Copy-Item .\mods\* "$herdrHome\mods\" -Recurse -Force
+   ```
 2. For the music (macOS 13 or later, with the Xcode command line tools):
 
    ```sh
@@ -51,7 +60,7 @@ or do it by hand:
    The tab bar starts it by itself. macOS asks once for "Screen & System Audio Recording"; allow it and play something.
 3. Switch with `cmd-shift-l`, or run `herdr-app do layout.switch --name afterhours`.
 
-Built and checked on Herdr 0.1.16, macOS. Fonts (Geist, Geist Mono) ship with Herdr.
+Built and checked on Herdr 0.1.16, macOS; all eight mods also pass `herdr-app check` on Windows with Herdr 0.1.18. Fonts (Geist, Geist Mono) ship with Herdr.
 
 ## What it does on your machine
 
@@ -62,7 +71,7 @@ Built and checked on Herdr 0.1.16, macOS. Fonts (Geist, Geist Mono) ship with He
 
 ## The preview
 
-`wallpaper.png` (3840 × 2160) and `preview.png` are one shot of the layout at work. `sample/make.sh` builds the three small projects in the other pictures, and `sample/poster.py` builds the earlier poster from the two window shots in `sample/frames/`. The recordings are frames from `herdr-app shot`, taken in a second Herdr window with its own home and core session, with real music playing; the break was recorded by feeding the bar silence.
+`wallpaper.png` (3840 × 2160) and `preview.png` are one shot of the layout at work. `sample/make.sh` (macOS/Linux) or `sample/make.ps1` (Windows) builds the three small projects in the other pictures, and `sample/poster.py` builds the earlier poster from the two window shots in `sample/frames/`. The recordings are frames from `herdr-app shot`, taken in a second Herdr window with its own home and core session, with real music playing; the break was recorded by feeding the bar silence.
 
 ## License
 
