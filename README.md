@@ -17,7 +17,7 @@ A dark, quiet [Herdr](https://herdr.dev) layout whose tab bar listens to your mu
 
 ![The break](screenshots/smoke.gif)
 
-With no helper built, or on Linux and Windows, the bar shows a dim dotted baseline and everything else works.
+With no helper built, or on Linux, the bar shows a dim dotted baseline and everything else works.
 
 ## The rest
 
@@ -50,21 +50,31 @@ or do it by hand:
    Copy-Item .\themes\*.json "$herdrHome\themes\" -Force
    Copy-Item .\mods\* "$herdrHome\mods\" -Recurse -Force
    ```
-2. For the music (macOS 13 or later, with the Xcode command line tools):
+2. To make the bar react to system audio:
 
-   ```sh
-   mkdir -p ~/.config/herdr-app/tools/afterhours-eq
-   swiftc -O tools/afterhours-eq/main.swift -o ~/.config/herdr-app/tools/afterhours-eq/afterhours-eq
-   ```
+   - **Windows 10/11:** from the project folder in PowerShell, build the WASAPI loopback helper into Herdr's tools folder:
 
-   The tab bar starts it by itself. macOS asks once for "Screen & System Audio Recording"; allow it and play something.
+     ```powershell
+     $herdrHome = Join-Path $HOME ".config\herdr-app"
+     powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\afterhours-eq\build-windows.ps1 -OutputPath "$herdrHome\tools\afterhours-eq\afterhours-eq.exe"
+     ```
+
+     The helper reads the default output device. Windows does not show a recording-permission prompt.
+   - **macOS 13 or later** (with the Xcode command line tools), build the ScreenCaptureKit helper:
+
+     ```sh
+     mkdir -p ~/.config/herdr-app/tools/afterhours-eq
+     swiftc -O tools/afterhours-eq/main.swift -o ~/.config/herdr-app/tools/afterhours-eq/afterhours-eq
+     ```
+
+   The tab bar starts the helper by itself. On macOS, allow the one-time "Screen & System Audio Recording" prompt. On Windows, play audio through the default output device.
 3. Switch with `cmd-shift-l`, or run `herdr-app do layout.switch --name afterhours`.
 
-Built and checked on Herdr 0.1.16, macOS; all eight mods also pass `herdr-app check` on Windows with Herdr 0.1.18. Fonts (Geist, Geist Mono) ship with Herdr.
+Built and checked on Herdr 0.1.16, macOS and Herdr 0.1.18, Windows. Fonts (Geist, Geist Mono) ship with Herdr.
 
 ## What it does on your machine
 
-- `afterhours-tabs` starts `tools/afterhours-eq/afterhours-eq` if you built it, and checks every 30 seconds that it is still running. The helper taps system audio through ScreenCaptureKit, analyses each buffer into 32 frequency bands per channel and drops it: no audio is recorded or stored. It writes one line of numbers to `/tmp/afterhours-eq.levels` about 20 times a second while something plays, and quits when Herdr is gone.
+- `afterhours-tabs` starts `tools/afterhours-eq/afterhours-eq` on macOS or `afterhours-eq.exe` on Windows if you built the helper, and checks every 30 seconds that it is still running. The macOS helper taps system audio through ScreenCaptureKit; the Windows helper uses WASAPI loopback on the default output device. Both analyse each buffer into 32 frequency bands per channel and drop it: no audio is recorded or stored. They write one line of numbers to the levels file about 20 times a second while something plays, and quit when Herdr is gone.
 - `afterhours-spaces` runs `git` (read-only) in your space folders and `hc machine ls`.
 - `afterhours-files` lists the focused pane's folder with `sh` (PowerShell on Windows), runs `git status` there (read-only) and reads the file you open for its preview.
 - Nothing reaches the network.

@@ -48,7 +48,7 @@ Left to right, top to bottom. Colors are the dark theme's.
 - `afterhours-tabs`: `main.js` (tabs, panel buttons, window buttons off macOS), `eq.js` (the `Equaliser`), `dancer.js` (the figures). Calls `tab.select`, `tab.close`, `tab.rename`, `tab.move`, `layout.show/hide/select`, `window.*`.
 - `afterhours-files`: a clone of the shipped `files` mod, restyled. Lists folders with `sh` (PowerShell on Windows), runs `git status --porcelain`, reads a file for its preview (`Editor`), watches the folder.
 - `afterhours-pane`, `afterhours-workspace-status`, `afterhours-toast` as described above. Shipped mods used: `changes`, `picker`, `machine-add`, and icons from `mods/workspace-chrome/` and `mods/pane/`.
-- `tools/afterhours-eq/main.swift`: a Swift helper (ScreenCaptureKit audio tap, 2048-point FFT at 48 kHz, 32 log-spaced bands from 45 Hz to 15 kHz per channel). About every 45 ms it writes one line of 65 integers 0..100 to `/tmp/afterhours-eq.levels`: left bands bass first, right bands, loudness. One copy at a time (`/tmp/afterhours-eq.lock`); it quits when Herdr is gone. `eq.js` reads the file on a 30 ms timer and runs `pgrep -x afterhours-eq || nohup <home>/tools/afterhours-eq/afterhours-eq &` at start and every 30 s.
+- `tools/afterhours-eq/main.swift`: the macOS ScreenCaptureKit helper. `main.cs`: the Windows WASAPI loopback helper, built with `build-windows.ps1` and the .NET Framework C# compiler. Both analyse 2048-sample frames into 32 log-spaced bands per channel from 45 Hz to 15 kHz, plus loudness, then atomically write the same 65 integers (0..100) about 20 times a second. Audio buffers are analysed in memory and dropped. `eq.js` reads the helper's levels file on a 30 ms timer and starts the platform helper at startup and every 30 s.
 - Art: SVG line icons inside the mods; the figures are plain `div`s.
 
 ## Watch out
@@ -60,7 +60,7 @@ Left to right, top to bottom. Colors are the dark theme's.
 - A reused particle must be drawn once at its start before it is given a hop, or it streaks across the bar.
 - The first reading after silence is a jump from nothing: learn from it, don't count it as a hit.
 - "Live" means the last line has a non-zero number. The helper writes a line of zeros when sound stops and then nothing.
-- The helper needs macOS 13 and the "Screen & System Audio Recording" permission, asked once. A rebuilt binary is asked again. Without it the bar stays a dotted baseline and no figure appears.
+- The macOS helper needs macOS 13 and the "Screen & System Audio Recording" permission, asked once. The Windows helper captures the default output device via WASAPI loopback without a permission prompt. Without a built helper the bar stays a dotted baseline and no figure appears.
 - A mod cannot import from another mod's folder; `./file.js` inside one works.
 - Herdr frames its toast overlay, so `afterhours-toast` reopens itself as a frameless window and closes the framed one.
 - The dancer needs the bar to be wider than the tabs plus the right-hand buttons; in a narrow window it is not drawn.

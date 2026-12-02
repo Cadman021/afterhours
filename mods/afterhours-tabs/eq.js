@@ -47,14 +47,14 @@
 // the columns come up from the centre outward. With no sound a small wave wanders along the
 // baseline by itself.
 //
-// The levels come from tools/afterhours-eq (a small helper that analyses system audio and writes 32
-// band levels per channel plus the overall loudness to /tmp/afterhours-eq.levels about 20 times a
-// second); this mod starts it if needed.
+// Platform helpers analyse system audio and write 32 band levels per channel plus loudness. The
+// Windows levels file lives beside its helper; the macOS helper keeps its existing /tmp path.
 
 import { div } from "gpui-kit";
-import { exec, readTextFile, appHome } from "herdr";
+import { exec, readTextFile, appHome, window } from "herdr";
 
-const LEVELS = "/tmp/afterhours-eq.levels";
+// Keep the hand-off beside the helper so the same path works on every platform.
+// The Windows helper uses WASAPI loopback; macOS keeps using ScreenCaptureKit.
 const DOT = 3, PITCH_X = 6, PITCH_Y = 5, ROWS = 6;     // 3 px pixels, 6 high: leaves headroom for flying dots
 const HEIGHT = ROWS * PITCH_Y;
 // The skyline stands this far above the bar's bottom edge: one row is kept under it for its reflection.
@@ -176,14 +176,31 @@ export class Equaliser {
   }
 
   start(cx) {
-    const launch = () => exec("sh", ["-c", `pgrep -x afterhours-eq >/dev/null || (nohup "${appHome()}/tools/afterhours-eq/afterhours-eq" >/dev/null 2>&1 &)`]).catch(() => {});
-    launch();
-    cx.timer.every(30000, launch);
+    const platform = window()?.platform;
+    const eqHome = `${appHome()}/tools/afterhours-eq`;
+    const levels = platform === "windows" ? `${eqHome}/afterhours-eq.levels` : "/tmp/afterhours-eq.levels";
+    const shQuote = (s) => `'${s.replace(/'/g, "'\\''")}'`;
+    const psQuote = (s) => `'${s.replace(/'/g, "''")}'`;
+    const launch = () => {
+      if (platform === "macos") {
+        const helper = `${eqHome}/afterhours-eq`;
+        exec("sh", ["-c", `pgrep -x afterhours-eq >/dev/null || (nohup ${shQuote(helper)} --levels ${shQuote(levels)} >/dev/null 2>&1 &)`]).catch(() => {});
+      } else if (platform === "windows") {
+        const helper = `${eqHome}/afterhours-eq.exe`;
+        const levelsArg = psQuote(`"${levels}"`);
+        const command = `if (-not (Get-Process -Name 'afterhours-eq' -ErrorAction SilentlyContinue)) { Start-Process -FilePath ${psQuote(helper)} -ArgumentList @('--levels', ${levelsArg}) -WindowStyle Hidden }`;
+        exec("powershell", ["-NoProfile", "-Command", command]).catch(() => {});
+      }
+    };
+    if (platform === "macos" || platform === "windows") {
+      launch();
+      cx.timer.every(30000, launch);
+    }
     cx.timer.every(30, (cx) => {
       if (this.clock() | this.stepSparks()) cx.notify();
       if (this.busy) return;
       this.busy = true;
-      readTextFile(LEVELS).then((text) => {
+      readTextFile(levels).then((text) => {
         this.busy = false;
         if (!text) return;
         // Same reading again: keep easing until the bars have settled, then stop redrawing.
