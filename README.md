@@ -12,7 +12,7 @@ A dark, quiet [Herdr](https://herdr.dev) layout whose tab bar listens to your mu
 
 - **Skyline.** Bass in the centre, treble falling away to both sides; the left half is the left channel and the right half the right. Deep, medium and pale terracotta, running hotter as the music's drive rises. A dim reflection sits under it, and a bass hit sends a pale line sweeping from the centre to both ends.
 - **Particles.** Bass, mid-range and treble hits each throw particles in their own shade. Their arcs peak on the row of the note that is playing, so the tops trace the tune, and every landing falls on the beat. Each leaves a short trail.
-- **Dancer.** 21 moves, picked by how driven the music is (a sway for a calm passage, jumping jacks for a chorus), one move per eight beats. Up to three friends join as the drive rises and leave when it falls. They dance on a small stage under a column of light that brightens on the beat.
+- **Dancer.** 21 moves, picked by how driven the music is (a sway for a calm passage, jumping jacks for a chorus), one move per eight beats. Up to three friends join as the drive rises and leave when it falls. They dance on the skyline with a shadow under each one that shrinks when it leaves the ground.
 - **Break.** 2.5 seconds after the sound stops the figure sits down with a cigarette, takes a drag every 6 seconds and breathes out three puffs. After 45 seconds it dozes off until the music comes back.
 
 ![The break](screenshots/smoke.gif)
