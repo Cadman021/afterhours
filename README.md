@@ -74,7 +74,7 @@ Built and checked on Herdr 0.1.16, macOS and Herdr 0.1.18, Windows. Fonts (Geist
 
 ## What it does on your machine
 
-- `afterhours-tabs` starts `tools/afterhours-eq/afterhours-eq` on macOS or `afterhours-eq.exe` on Windows if you built the helper, and checks every 30 seconds that it is still running. The macOS helper taps system audio through ScreenCaptureKit; the Windows helper uses WASAPI loopback on the default output device. Both analyse each buffer into 32 frequency bands per channel and drop it: no audio is recorded or stored. They write one line of numbers to the levels file about 20 times a second while something plays, and quit when Herdr is gone.
+- `afterhours-tabs` starts `tools/afterhours-eq/afterhours-eq` on macOS or `afterhours-eq.exe` on Windows if you built the helper, and checks every 30 seconds that it is still running. The macOS helper taps system audio through ScreenCaptureKit; the Windows helper uses WASAPI loopback on the default output device. Both analyse each buffer into 32 frequency bands per channel and drop it: no audio is recorded or stored. They write one line of numbers to the levels file about 20 times a second while something plays, and quit when Herdr is gone. The levels sit beside the Windows helper (`afterhours-eq.levels`) and in `/tmp` on macOS.
 - `afterhours-spaces` runs `git` (read-only) in your space folders and `hc machine ls`.
 - `afterhours-files` lists the focused pane's folder with `sh` (PowerShell on Windows), runs `git status` there (read-only) and reads the file you open for its preview.
 - Nothing reaches the network.
