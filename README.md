@@ -52,7 +52,7 @@ or do it by hand:
    ```
 2. To make the bar react to system audio:
 
-   - **Windows 10/11:** from the project folder in PowerShell, build the WASAPI loopback helper into Herdr's tools folder:
+   - **Windows 10/11:** with the .NET Framework C# compiler installed, run this from the project folder in PowerShell to build the WASAPI loopback helper into Herdr's tools folder:
 
      ```powershell
      $herdrHome = Join-Path $HOME ".config\herdr-app"
